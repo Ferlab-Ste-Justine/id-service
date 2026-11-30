@@ -1,14 +1,19 @@
-FROM node:24.22.1-alpine AS build
+FROM node:24.22.3-alpine AS build
 
 ADD . /code
 WORKDIR /code
 RUN npm ci
 RUN npm run build
+RUN npm prune --omit=dev
 
-FROM node:24.22.1-alpine AS runtime
+FROM node:24.22.3-alpine AS runtime
+
+RUN rm -rf /usr/local/lib/node_modules \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+    /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
 
 COPY --from=build /code /code
 WORKDIR /code
 
 EXPOSE 5000
-CMD ["npm", "run", "start"]
+CMD ["node", "./dist/src/app.js"]
